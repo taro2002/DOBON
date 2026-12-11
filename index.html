@@ -1,5 +1,6 @@
 <title>DOBON</title>
 <meta name="claude:search" content="数字を手札で足し算・四則演算して場札を作り、場札を出した相手を「刺す」オリジナルのトランプゲームのCPU対戦版。ドボンに近いルールで、同じ数字の割り込み出し、バンッ、ある？、ドボン返しがある。3人または4人、決めたゲーム数の合計ポイントで勝負する。">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -174,6 +175,11 @@ label{display:flex;gap:6px;align-items:center;min-height:32px}
 .rank .no{font:700 22px/1 var(--font-num);width:1.4em}
 .toast{position:fixed;left:50%;bottom:max(16px,env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 16px;border-radius:999px;font-weight:700;font-size:13px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:60;max-width:calc(100% - 32px);text-align:center}
 .toast.show{opacity:1}
+/* v5.29: PC（幅600px以上）では、スマホ向けの画面（430×860）を固定サイズで中央に表示し、ウィンドウに合わせて縮小する */
+@media (min-width:600px){
+  .app{position:fixed;left:50%;top:50%;width:430px;height:860px;min-height:0;max-width:none;margin:0;padding-block:8px 6px;transform:translate(-50%,-50%) scale(var(--s,1));transform-origin:50% 50%;border-radius:18px;box-shadow:0 10px 40px rgba(0,0,0,.45)}
+  html,body{overflow:hidden}
+}
 </style>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -279,6 +285,11 @@ function buildPret(rnd){
   }
 }
 // v5.26: 序盤（手札4枚以上）は大きい数字（8〜K）を持ち続けない
+function fitStage(){
+  const s=Math.min(1,(innerHeight-24)/860,(innerWidth-24)/430);
+  document.documentElement.style.setProperty('--s',Math.max(0.3,s).toFixed(3));
+}
+window.addEventListener('resize',fitStage);fitStage();
 function handVal(v,len,P){const hi=len>=4?v.reduce((a,x)=>a+(x>=8?x:0),0):0;return P.cov*covOf(v)+(P.size[len]||0)-(P.hiKeep||0)*hi}
 function pStab(r,oppLens){let q=1;for(const L of oppLens)q*=1-PRET[Math.min(L,8)][r];return 1-q}
 function optVal(rv,rlen,r,k,P,oppLens){
@@ -377,7 +388,7 @@ const CPU_NAMES={
   1:['カワナベ','カズマ','イツキ','タツミ','ソウスウ','ワキ']};
 const SUITN={S:'スペード',H:'ハート',D:'ダイヤ',C:'クラブ'};
 
-const VERSION='5.28';
+const VERSION='5.29';
 const G={n:3,players:[],deck:[],discard:[],field:null,chain:[],turn:0,rate:1,baseRate:1,gameNo:0,total:10,phase:'idle',banger:-1,target:-1,first:0,selected:[],over:null,token:0,reveal:[],says:{},logs:[],last:'',ask:null,armPass:0,drew:false,drawnId:null,fieldBy:-1,ok:[],turnNote:'',flyKey:0,firstCand:-1,ask1:null,chainPlays:[]};
 const ui={ovl:'start',prev:null,pn:3,lv:3,name:'',stampAt:0,total:10,fly:-1,justDragged:false};
 
